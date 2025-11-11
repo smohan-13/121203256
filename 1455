@@ -1,0 +1,801 @@
+1.Problem Statement – Student Management System
+Create a database named StudentDB to manage student, department, course, and enrollment information such as,
+Department(dept_id, DeptName, HOD_Name)
+Student(RegID, rollno, fname, mname, lname, gender, dept_id)
+Course(CID, course_name, credit)
+Enrolment(enid, RegID, DeptID)
+ During table creation add constraint such as Primary Key, Foreign Key, Unique, Not Null, Check, and Default constraints
+1)Add a new column email to the Student table
+2)Modify the column size of course_name in Course table to VARCHAR(120)
+3)Rename table Enrollment to StudentEnrollment
+4)Rename column CID in course table to course_no
+5)Create an index on the dept_id column of the Student table
+
+
+drop database if exists studentdb;
+create database studentdb;
+use studentdb;
+create table department(dept_id int primary key, deptname varchar(20) not null unique, hod_name varchar(30) not null);
+create table student(regid int primary key, rollno varchar(20) unique not null, fname varchar(50) not null, mname varchar(50), lname varchar(50) not null, gender char(1) check (gender in ('m','f','o')) default 'o', dept_id int not null, foreign key (dept_id) references department(dept_id));
+create table course(cid int primary key, course_name varchar(100) not null, credit int check (credit between 1 and 5));
+create table enrolment(enid int primary key, regid int not null, deptid int not null, foreign key (regid) references student(regid), foreign key (deptid) references department(dept_id));
+alter table student add email varchar(30) unique;
+alter table course modify course_name varchar(120);
+alter table enrolment rename to studentenrollment;
+alter table course rename column cid to course_no;
+create index idx_student_deptid on student(dept_id);
+
+
+
+2.Problem Statement – Bank Database
+Create a database named BankDB to manage bank, branch, customer, and account information such as:
+Bank (bank_id,bank_name,ho_address,conttactno)
+Branch(branch_id,bank_id,branch_name,ifsc,city,state,picode)
+Customer(customerid,fname,mname,lname,gender,dob,phone,create_on)
+Account(account_id,customer_id,branch_id,account_no,account_type,balance,status, open_on)
+During table creation, apply Primary Key, Foreign Key, Unique, Not Null, Check, and Default constraints as appropriate.
+1.Add a new column email (VARCHAR(120), UNIQUE) to the Customer table.
+2.Modify the column size of branch_name in the Branch table to VARCHAR(120).
+3.Rename table Account to CustomerAccount.
+4.Rename column ifsc in the Branch table to ifsc_code.
+5.Create an index on the branch_id column of the CustomerAccount (formerly Account) table to speed up lookups by branch.
+
+drop database if exists bankdb;
+create database bankdb;
+use bankdb;
+create table bank(bank_id int primary key, bank_name varchar(50) not null unique, ho_address varchar(100) not null, contactno varchar(15) not null unique);
+create table branch(branch_id int primary key, bank_id int not null, branch_name varchar(50) not null, ifsc varchar(20) not null unique, city varchar(50) not null, state varchar(50) not null, pincode varchar(10) not null, foreign key (bank_id) references bank(bank_id));
+create table customer(customerid int primary key, fname varchar(50) not null, mname varchar(50), lname varchar(50) not null, gender char(1) check (gender in ('m','f','o')) default 'o', dob date not null, phone varchar(15) not null unique, create_on date not null default (current_date));
+create table account(account_id int primary key, customer_id int not null, branch_id int not null, account_no varchar(20) not null unique, account_type varchar(20) check (account_type in ('savings','current','fixed')), balance decimal(15,2) check (balance >= 0) default 0.00, status varchar(10) check (status in ('active','inactive','closed')) default 'active', open_on date not null default (current_date), foreign key (customer_id) references customer(customerid), foreign key (branch_id) references branch(branch_id));
+alter table customer add email varchar(120) unique;
+alter table branch modify branch_name varchar(120);
+alter table account rename to customeraccount;
+alter table branch rename column ifsc to ifsc_code;
+create index idx_customeraccount_branchid on customeraccount(branch_id);
+
+3.Problem statement
+Customer (CustomerID, Name, Address, Phone, Email)
+Account (AccountID, CustomerID, AccountType, Balance, CreatedDate)
+Transaction (TransactionID, AccountID, TransactionType, Amount, TransactionDate)
+1) Create a view to display customer name, account ID, and current balance.
+2) Create an index on the TransactionDate in the Transaction table.
+3) Constraints: Apply Primary Key on all IDs, Foreign Keys between Customer–Account and Account–Transaction.Use Check Constraint on Balance >= 0, Transaction Type in ('Credit', 'Debit'). Use Default Constraint on CreatedDate and TransactionDate as current date.
+drop database if exists customerdb;
+create database customerdb;
+use customerdb;
+create table customer(customerid int primary key, name varchar(100) not null, address varchar(150), phone varchar(15) unique not null, email varchar(100) unique not null);
+create table account(accountid int primary key, customerid int not null, accounttype varchar(20) check (accounttype in ('savings','current','fixed')), balance decimal(15,2) check (balance >= 0) default 0.00, createddate date not null default (current_date), foreign key (customerid) references customer(customerid));
+create table transaction_table(transactionid int primary key, accountid int not null, transactiontype varchar(10) check (transactiontype in ('credit','debit')), amount decimal(15,2) check (amount > 0), transactiondate date not null default (current_date), foreign key (accountid) references account(accountid));
+create view customer_account_view as select c.name as customer_name, a.accountid, a.balance from customer c join account a on c.customerid = a.customerid;
+create index idx_transaction_transactiondate on transaction_table(transactiondate);
+
+
+
+
+Problem statement 4:
+Design and implement a database for a Library Management System using SQL. The
+database should store information about Books, Members, and Issued Books.
+1)Books
+
+b_id	isbn	title	author	genre	copies
+1	70777	Database System Concepts	Silberschatz	DBMS	5
+2	5398	Fundamentals of Database Systems	Elmasri & Navathe	DBMS	4
+3	3627	The C Programming Language	Kernighan & Ritchie	Programming	3
+4	7660	Designing Data-Intensive Applications	Kleppmann	Data	2
+5	30735	Let Us C	Yashavant Kanetkar	Programming	6
+
+2)Members:
+
+m_id	m_name	email	phone	join_date
+1	Asha Patil	asha@library.test	9876500011	2025-06-10
+2	Rahul Deshmukh	rahul@library.test	9876500022	2025-07-01
+3	Priya Kulkarni	priya@library.test	9876500033	2025-07-15
+4	Vikram Joshi	vikram@library.test	9876500044	2025-08-05
+
+3)IssuedBooks:
+
+issue_id	m_id	b_id	issue_date	due_date	return_date
+1	1	2	2025-10-20	2025-11-03	NULL
+2	1	5	2025-09-10	2025-09-24	2025-09-20
+3	2	1	2025-10-25	2025-11-08	NULL
+4	3	4	2025-09-15	2025-09-29	2025-09-28
+5	4	3	2025-10-01	2025-10-15	NULL
+
+1. Display members and the books they have issued using INNER JOIN
+2. Show all members and the books they issued using Left outer join
+3. Show all books and who issued them using Right outer join.
+4. Using Subquery (in WHERE clause) – Find members who issued books authored by ‘Navathe’
+5. Using Subquery (in SELECT clause) – Count of books issued by each Member
+
+drop database if exists librarydb;
+create database librarydb;
+use librarydb;
+create table books(b_id int primary key, isbn varchar(20) unique not null, title varchar(100) not null, author varchar(50) not null, genre varchar(30), copies int check (copies >= 0));
+create table members(m_id int primary key, m_name varchar(100) not null, email varchar(100) unique not null, phone varchar(15) unique not null, join_date date not null);
+create table issuedbooks(issue_id int primary key, m_id int not null, b_id int not null, issue_date date not null, due_date date not null, return_date date, foreign key (m_id) references members(m_id), foreign key (b_id) references books(b_id));
+insert into books values(1,'70777','Database System Concepts','Silberschatz','DBMS',5),(2,'5398','Fundamentals of Database Systems','Elmasri & Navathe','DBMS',4),(3,'3627','The C Programming Language','Kernighan & Ritchie','Programming',3),(4,'7660','Designing Data-Intensive Applications','Kleppmann','Data',2),(5,'30735','Let Us C','Yashavant Kanetkar','Programming',6);
+insert into members values(1,'Asha Patil','asha@library.test','9876500011','2025-06-10'),(2,'Rahul Deshmukh','rahul@library.test','9876500022','2025-07-01'),(3,'Priya Kulkarni','priya@library.test','9876500033','2025-07-15'),(4,'Vikram Joshi','vikram@library.test','9876500044','2025-08-05');
+insert into issuedbooks values(1,1,2,'2025-10-20','2025-11-03',null),(2,1,5,'2025-09-10','2025-09-24','2025-09-20'),(3,2,1,'2025-10-25','2025-11-08',null),(4,3,4,'2025-09-15','2025-09-29','2025-09-28'),(5,4,3,'2025-10-01','2025-10-15',null);
+select m.m_name,b.title from members m inner join issuedbooks i on m.m_id=i.m_id inner join books b on i.b_id=b.b_id;
+select m.m_name,b.title from members m left join issuedbooks i on m.m_id=i.m_id left join books b on i.b_id=b.b_id;
+select b.title,m.m_name from books b right join issuedbooks i on b.b_id=i.b_id right join members m on i.m_id=m.m_id;
+select m_name from members where m_id in (select m_id from issuedbooks where b_id in (select b_id from books where author like '%Navathe%'));
+select m.m_name,(select count(*) from issuedbooks i where i.m_id=m.m_id) as total_books_issued from members m;
+
+
+
+Problem statement 6:
+Design and implement a Sales Management System database using SQL that maintains records of customers, products, and sales transactions.
+The database contains the following tables:
+Customer (customer_id, customer_name, city, email)
+Product (product_id, product_name, category, price)
+Sale (sale_id, customer_id, product_id, quantity, sale_date, total_amount)
+A. Aggregation Operations
+  1) Calculate total sales amount per customer
+  2) Find total quantity sold for each product
+  3) Find the highest and lowest product prices
+  4)Find average sales amount per city
+  5) Find total sales and count of transactions per category
+ B. Subquery Operations
+1) Display details of customers whose total purchase amount is greater than the average sales amount of all customers.
+2) Create a temporary summary table showing each customer’s total sales, and display only those who purchased more than ₹10,000.
+3) Display each product along with the number of times it was sold.
+4) List customers who have purchased at least one product in the ‘Electronics’ category.
+
+drop database if exists salesdb;
+create database salesdb;
+use salesdb;
+create table customer(customer_id int primary key, customer_name varchar(100) not null, city varchar(50), email varchar(100) unique not null);
+create table product(product_id int primary key, product_name varchar(100) not null, category varchar(50), price decimal(10,2) check(price>=0));
+create table sale(sale_id int primary key, customer_id int not null, product_id int not null, quantity int check(quantity>0), sale_date date not null default(current_date), total_amount decimal(15,2) check(total_amount>=0), foreign key(customer_id) references customer(customer_id), foreign key(product_id) references product(product_id));
+insert into customer values(1,'Asha Patil','Pune','asha@sales.test'),(2,'Rahul Deshmukh','Mumbai','rahul@sales.test'),(3,'Priya Kulkarni','Nashik','priya@sales.test'),(4,'Vikram Joshi','Pune','vikram@sales.test');
+insert into product values(1,'Laptop','Electronics',60000.00),(2,'Mobile','Electronics',25000.00),(3,'Chair','Furniture',3500.00),(4,'Table','Furniture',5000.00),(5,'Book','Stationery',400.00);
+insert into sale values(1,1,1,1,'2025-10-01',60000.00),(2,1,5,5,'2025-10-05',2000.00),(3,2,2,2,'2025-10-10',50000.00),(4,3,3,4,'2025-10-12',14000.00),(5,4,4,2,'2025-10-15',10000.00),(6,2,1,1,'2025-10-20',60000.00),(7,3,5,10,'2025-10-25',4000.00);
+select c.customer_name,sum(s.total_amount) as total_sales from customer c join sale s on c.customer_id=s.customer_id group by c.customer_name;
+select p.product_name,sum(s.quantity) as total_quantity_sold from product p join sale s on p.product_id=s.product_id group by p.product_name;
+select max(price) as highest_price,min(price) as lowest_price from product;
+select c.city,avg(s.total_amount) as avg_sales from customer c join sale s on c.customer_id=s.customer_id group by c.city;
+select p.category,sum(s.total_amount) as total_sales,count(s.sale_id) as transaction_count from product p join sale s on p.product_id=s.product_id group by p.category;
+select c.customer_name,sum(s.total_amount) as total_purchase from customer c join sale s on c.customer_id=s.customer_id group by c.customer_name having sum(s.total_amount)>(select avg(total_amount) from sale);
+create temporary table customer_summary select c.customer_id,c.customer_name,sum(s.total_amount) as total_sales from customer c join sale s on c.customer_id=s.customer_id group by c.customer_id,c.customer_name;
+select * from customer_summary where total_sales>10000;
+select p.product_name,count(s.sale_id) as times_sold from product p left join sale s on p.product_id=s.product_id group by p.product_name;
+select distinct c.customer_name from customer c join sale s on c.customer_id=s.customer_id join product p on s.product_id=p.product_id where p.category='Electronics';
+
+Problem statement 7:
+
+Unnamed PL/SQL code block: Use of Control structure and Exception handling is mandatory.
+Suggested Problem statement: 
+Consider Tables:1. Borrower (Roll_no, Name, DateofIssue, NameofBook, Status)
+2. Fine(Roll_no,Date,Amt)
+Accept Roll_no and NameofBook from user.
+Check the number of days (from date of issue). If days are between 15 to 30 then fine amount will be Rs 5per day. If no. of days>30, per day fine will be Rs 50 per day and for days less than 30, Rs. 5 perday. After submitting the book, status will change from I to R. If condition of fine is true, then details will be stored into fine table. Also handles the exception by named exception handler or user define exception handler
+
+
+connect galvi/galvipass@xe;
+
+create table borrower(
+    roll_no number primary key,
+    name varchar2(100),
+    dateofissue date,
+    nameofbook varchar2(100),
+    status char(1)
+);
+
+create table fine(
+    roll_no number,
+    date date,
+    amt number(10,2)
+);
+
+insert into borrower(roll_no, name, dateofissue, nameofbook, status)
+values(101, 'ram', sysdate-20, 'dbms concepts', 'I');
+
+insert into borrower(roll_no, name, dateofissue, nameofbook, status)
+values(102, 'shyam', sysdate-35, 'oracle sql', 'I');
+
+insert into borrower(roll_no, name, dateofissue, nameofbook, status)
+values(103, 'rita', sysdate-10, 'java basics', 'I');
+
+commit;
+
+set serveroutput on;
+
+declare
+    roll borrower.roll_no%type := 101;
+    book borrower.nameofbook%type := 'dbms concepts';
+    issue_date borrower.dateofissue%type;
+    days number;
+    fine number := 0;
+    no_record exception;
+begin
+    select dateofissue
+    into issue_date
+    from borrower
+    where roll_no = roll
+      and nameofbook = book
+      and status = 'I';
+
+    days := trunc(sysdate - issue_date);
+
+    if days < 15 then
+        fine := days * 5;
+    elsif days between 15 and 30 then
+        fine := days * 5;
+    elsif days > 30 then
+        fine := days * 50;
+    end if;
+
+    update borrower
+    set status = 'R'
+    where roll_no = roll
+      and nameofbook = book;
+
+    if fine > 0 then
+        insert into fine(roll_no, date, amt)
+        values (roll, sysdate, fine);
+    end if;
+
+    dbms_output.put_line('book returned successfully');
+    dbms_output.put_line('days elapsed: ' || days);
+    dbms_output.put_line('fine amount: ' || fine);
+
+exception
+    when no_data_found then
+        raise no_record;
+    when no_record then
+        dbms_output.put_line('no record found for this roll number and book');
+    when others then
+        dbms_output.put_line('unexpected error: ' || sqlerrm);
+end;
+/
+
+
+
+
+Problem statement 8:
+Write a Stored Procedure namely proc_Grade for the categorization of student. If marks scored bystudents in examination is <=1500 and marks>=990 then student will be placed in distinctioncategory if marks scored are between 989 and 900 category is first class, if marks 899 and 825 category is Higher Second Class. Write a PL/SQL block to use procedure created with above requirement. Stud_Marks(name, total_marks) Result(Roll,Name, Class)
+
+connect galvi/galvipass@xe;
+
+create table stud_marks(
+    roll number primary key,
+    name varchar2(100),
+    total_marks number
+);
+
+create table result(
+    roll number,
+    name varchar2(100),
+    class varchar2(50)
+);
+
+insert into stud_marks(roll, name, total_marks)
+values(101, 'ram', 1200);
+
+insert into stud_marks(roll, name, total_marks)
+values(102, 'shyam', 950);
+
+insert into stud_marks(roll, name, total_marks)
+values(103, 'rita', 880);
+
+insert into stud_marks(roll, name, total_marks)
+values(104, 'geeta', 800);
+
+commit;
+
+create or replace procedure proc_grade(
+    p_roll in number,
+    p_name in varchar2,
+    p_total in number
+)
+is
+    v_class varchar2(50);
+begin
+    if p_total >= 990 and p_total <= 1500 then
+        v_class := 'distinction';
+    elsif p_total between 900 and 989 then
+        v_class := 'first class';
+    elsif p_total between 825 and 899 then
+        v_class := 'higher second class';
+    else
+        v_class := 'pass';
+    end if;
+
+    insert into result(roll, name, class)
+    values(p_roll, p_name, v_class);
+end;
+/
+
+set serveroutput on;
+
+declare
+    v_roll stud_marks.roll%type;
+    v_name stud_marks.name%type;
+    v_total stud_marks.total_marks%type;
+begin
+    for rec in (select * from stud_marks) loop
+        v_roll := rec.roll;
+        v_name := rec.name;
+        v_total := rec.total_marks;
+        proc_grade(v_roll, v_name, v_total);
+    end loop;
+
+    dbms_output.put_line('grades assigned successfully');
+end;
+/
+
+select * from result;
+
+
+        
+Problem statement 9:
+         Cursors: (All types: Implicit, Explicit, Cursor FOR Loop, Parameterized Cursor)
+Problem Statement: Student_Result using Cursors
+Student_Result(stud_id, name,dept,Total_mark)
+1)Write a PL/SQL block to insert a new record into Student_Result the table and display the number of rows affected
+2)display the name and Total_marks of each student from the Student_Result table. 
+3)Use FOR loop to display the data
+4)Create a parameterized cursor that accepts the department name as a parameter and displays the list of students
+5)Write the cursor for UPDATE
+
+
+
+connect galvi/galvipass@xe;
+
+create table student_result(
+    stud_id number primary key,
+    name varchar2(100),
+    dept varchar2(50),
+    total_mark number
+);
+
+insert into student_result(stud_id, name, dept, total_mark)
+values(101, 'ram', 'cse', 1200);
+
+insert into student_result(stud_id, name, dept, total_mark)
+values(102, 'shyam', 'ece', 950);
+
+insert into student_result(stud_id, name, dept, total_mark)
+values(103, 'rita', 'cse', 880);
+
+insert into student_result(stud_id, name, dept, total_mark)
+values(104, 'geeta', 'mech', 800);
+
+commit;
+
+set serveroutput on;
+
+declare
+    v_rows number;
+begin
+    insert into student_result(stud_id, name, dept, total_mark)
+    values(105, 'seema', 'cse', 1000);
+    v_rows := sql%rowcount;
+    dbms_output.put_line('rows affected: ' || v_rows);
+end;
+/
+
+declare
+begin
+    for rec in (select name, total_mark from student_result) loop
+        dbms_output.put_line('name: ' || rec.name || ', total_mark: ' || rec.total_mark);
+    end loop;
+end;
+/
+
+declare
+    cursor c_dept(p_dept varchar2) is
+        select stud_id, name, total_mark from student_result
+        where dept = p_dept;
+begin
+    for rec in c_dept('cse') loop
+        dbms_output.put_line('id: ' || rec.stud_id || ', name: ' || rec.name || ', total_mark: ' || rec.total_mark);
+    end loop;
+end;
+/
+
+declare
+    cursor c_update is
+        select stud_id, name, total_mark from student_result
+        where dept = 'cse'
+        for update of total_mark;
+begin
+    for rec in c_update loop
+        update student_result
+        set total_mark = rec.total_mark + 10
+        where current of c_update;
+    end loop;
+    commit;
+    dbms_output.put_line('marks updated for cse department');
+end;
+/
+
+select * from student_result;
+
+
+
+      Problem statement 10:
+Create a Library database with the schema Books(AccNo,Title,Author,Publisher,Count).
+a.Create a table Library_Audit with same fields as of Books.
+b.Create a before trigger to insert records into Librry_Audit table if there is deletion in Books table.
+Create a after trigger to insert records into Librry_Audit table if there is updation in Books table.
+
+
+
+connect galvi/galvipass@xe;
+
+create table books(
+    accno number primary key,
+    title varchar2(100),
+    author varchar2(100),
+    publisher varchar2(100),
+    count number
+);
+
+create table library_audit(
+    accno number,
+    title varchar2(100),
+    author varchar2(100),
+    publisher varchar2(100),
+    count number
+);
+
+insert into books(accno, title, author, publisher, count)
+values(101, 'oracle basics', 'ram', 'techpub', 5);
+
+insert into books(accno, title, author, publisher, count)
+values(102, 'pl/sql concepts', 'rita', 'techpub', 3);
+
+insert into books(accno, title, author, publisher, count)
+values(103, 'java programming', 'shyam', 'codepub', 4);
+
+commit;
+
+create or replace trigger before_books_delete
+before delete on books
+for each row
+begin
+    insert into library_audit(accno, title, author, publisher, count)
+    values(:old.accno, :old.title, :old.author, :old.publisher, :old.count);
+end;
+/
+
+create or replace trigger after_books_update
+after update on books
+for each row
+begin
+    insert into library_audit(accno, title, author, publisher, count)
+    values(:new.accno, :new.title, :new.author, :new.publisher, :new.count);
+end;
+/
+
+update books
+set count = count + 2
+where accno = 101;
+
+delete from books
+where accno = 102;
+
+select * from books;
+select * from library_audit;
+
+
+
+Problem statement 11:
+Write a program to implement mysql database connectivity with java
+to implement Database navigation operations (add, delete, edit, fetch)
+
+create database library;
+use library;
+create table books(
+    accno int primary key,
+    title varchar(100),
+    author varchar(100),
+    publisher varchar(100),
+    count int
+);
+
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class LibraryDB {
+
+    static final String url = "jdbc:mysql://localhost:3306/library";
+    static final String user = "root";
+    static final String password = "your_mysql_password";
+
+    public static void main(String[] args) {
+
+        try (Connection con = DriverManager.getConnection(url, user, password);
+             Scanner sc = new Scanner(System.in)) {
+
+            Statement stmt = con.createStatement();
+            boolean exit = false;
+
+            while (!exit) {
+                System.out.println("\n1. Add Book");
+                System.out.println("2. Delete Book");
+                System.out.println("3. Edit Book");
+                System.out.println("4. Fetch All Books");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                int choice = sc.nextInt();
+                sc.nextLine();
+
+                switch (choice) {
+                    case 1:
+                        System.out.print("Enter AccNo: ");
+                        int accno = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("Enter Title: ");
+                        String title = sc.nextLine();
+                        System.out.print("Enter Author: ");
+                        String author = sc.nextLine();
+                        System.out.print("Enter Publisher: ");
+                        String publisher = sc.nextLine();
+                        System.out.print("Enter Count: ");
+                        int count = sc.nextInt();
+                        sc.nextLine();
+
+                        String insertQuery = "insert into books(accno, title, author, publisher, count) values (?, ?, ?, ?, ?)";
+                        try (PreparedStatement ps = con.prepareStatement(insertQuery)) {
+                            ps.setInt(1, accno);
+                            ps.setString(2, title);
+                            ps.setString(3, author);
+                            ps.setString(4, publisher);
+                            ps.setInt(5, count);
+                            int rows = ps.executeUpdate();
+                            System.out.println(rows + " book added successfully.");
+                        }
+                        break;
+
+                    case 2:
+                        System.out.print("Enter AccNo to delete: ");
+                        int delAccno = sc.nextInt();
+                        sc.nextLine();
+                        String deleteQuery = "delete from books where accno = ?";
+                        try (PreparedStatement ps = con.prepareStatement(deleteQuery)) {
+                            ps.setInt(1, delAccno);
+                            int rows = ps.executeUpdate();
+                            System.out.println(rows + " book deleted successfully.");
+                        }
+                        break;
+
+                    case 3:
+                        System.out.print("Enter AccNo to edit: ");
+                        int editAccno = sc.nextInt();
+                        sc.nextLine();
+                        System.out.print("Enter new Title: ");
+                        String newTitle = sc.nextLine();
+                        System.out.print("Enter new Author: ");
+                        String newAuthor = sc.nextLine();
+                        System.out.print("Enter new Publisher: ");
+                        String newPublisher = sc.nextLine();
+                        System.out.print("Enter new Count: ");
+                        int newCount = sc.nextInt();
+                        sc.nextLine();
+
+                        String updateQuery = "update books set title=?, author=?, publisher=?, count=? where accno=?";
+                        try (PreparedStatement ps = con.prepareStatement(updateQuery)) {
+                            ps.setString(1, newTitle);
+                            ps.setString(2, newAuthor);
+                            ps.setString(3, newPublisher);
+                            ps.setInt(4, newCount);
+                            ps.setInt(5, editAccno);
+                            int rows = ps.executeUpdate();
+                            System.out.println(rows + " book updated successfully.");
+                        }
+                        break;
+
+                    case 4:
+                        String selectQuery = "select * from books";
+                        try (ResultSet rs = stmt.executeQuery(selectQuery)) {
+                            System.out.println("AccNo\tTitle\tAuthor\tPublisher\tCount");
+                            while (rs.next()) {
+                                System.out.println(rs.getInt("accno") + "\t" +
+                                        rs.getString("title") + "\t" +
+                                        rs.getString("author") + "\t" +
+                                        rs.getString("publisher") + "\t" +
+                                        rs.getInt("count"));
+                            }
+                        }
+                        break;
+
+                    case 5:
+                        exit = true;
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice.");
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+
+
+
+Problem statement 12:
+MongoDB Queries: Design and Develop MongoDB Queries using CRUD operations. (Use CRUD operations, SAVE method, logical operators etc.).
+Implement the following MongoDb Query
+1.Create a collection named books.
+2.Insert 5 records with field TITLE,DESCRIPTION,BY,URL,TAGS AND LIKES
+3.Insert 1 more document in collection with additional field of user name and comments.
+4.Display all the documents whose title is 'mongodb'.
+5.Display all the documents written by 'john' or whose title is 'mongodb'.
+6.Display all the documents whose title is 'mongodb' and written by 'john'.
+7.Display all the documents whose like is greater than 10.
+8.Display all the documents whose like is greater than 100 and whose title is either 'mongodb' or written by 'john'.
+9.Update the title of 'mongodb' document to 'mongodb overview'
+10.Delete the document titled 'nosql overview'.
+11.Display exactly two documents written by 'john'.
+12.Display the second document published by 'john'.
+13.Display all the books in the sorted fashion.
+use library
+db.createCollection("books")
+
+db.books.insertMany([
+    {title:"introduction to sanskrit", description:"basic sanskrit grammar", by:"dr. ravi sharma", url:"http://library.in/sanskrit1", tags:["language","sanskrit"], likes:45},
+    {title:"indian history overview", description:"history of india from ancient to modern times", by:"dr. neha gupta", url:"http://library.in/history", tags:["history","india"], likes:25},
+    {title:"java programming basics", description:"learn java programming", by:"mr. amit singh", url:"http://library.in/java", tags:["programming"], likes:30},
+    {title:"python for data science", description:"python programming for data analysis", by:"ms. pooja verma", url:"http://library.in/python", tags:["programming","data"], likes:18},
+    {title:"sql for beginners", description:"introduction to sql queries", by:"mr. rajesh kumar", url:"http://library.in/sql", tags:["db","sql"], likes:10}
+])
+
+db.books.insertOne({
+    title:"advanced mongodb concepts", 
+    description:"in-depth mongodb topics for developers", 
+    by:"dr. sandeep mehta", 
+    url:"http://library.in/mongo2", 
+    tags:["db","nosql"], 
+    likes:60, 
+    user_name:"kriti", 
+    comments:"very informative"
+})
+
+db.books.find({title:"introduction to sanskrit"})
+db.books.find({$or:[{by:"dr. ravi sharma"},{title:"introduction to sanskrit"}]})
+db.books.find({title:"introduction to sanskrit", by:"dr. ravi sharma"})
+db.books.find({likes:{$gt:10}})
+db.books.find({likes:{$gt:50}, $or:[{title:"introduction to sanskrit"},{by:"dr. ravi sharma"}]})
+db.books.updateOne({title:"introduction to sanskrit"}, {$set:{title:"sanskrit fundamentals"}})
+db.books.deleteOne({title:"indian history overview"})
+db.books.find({by:"dr. ravi sharma"}).skip(1).limit(1)
+db.books.find().sort({title:1})
+
+
+Problem statement 13:
+
+MongoDB - Aggregation and Indexing: Design and Develop MongoDB Queries using aggregation and indexing with suitable example using MongoDB.
+Create the collection Books having the following fields    TITLE, DESCRIPTION, BY, URL, TAGS AND LIKES.
+      Implement the following Aggregation and Indexing Queries 
+1.Find the number of books published by john.
+2.Find books which have minimum likes and maximum likes published by john.
+3.Find the average number of likes of the books published by john.
+4.Find the first and last book published by john.
+5.Create an index on author name.
+Display the books published by john and check if it uses the index which we have created
+
+
+use library
+
+db.createCollection("books")
+
+db.books.insertMany([
+    {title:"sanskrit fundamentals", description:"basic sanskrit grammar", by:"john", url:"http://library.in/sanskrit1", tags:["language","sanskrit"], likes:45},
+    {title:"advanced mongodb concepts", description:"in-depth mongodb topics for developers", by:"john", url:"http://library.in/mongo2", tags:["db","nosql"], likes:60},
+    {title:"java programming basics", description:"learn java programming", by:"alice", url:"http://library.in/java", tags:["programming"], likes:30},
+    {title:"python for data science", description:"python programming for data analysis", by:"john", url:"http://library.in/python", tags:["programming","data"], likes:18},
+    {title:"sql for beginners", description:"introduction to sql queries", by:"emma", url:"http://library.in/sql", tags:["db","sql"], likes:10}
+])
+
+db.books.countDocuments({by:"john"})
+db.books.aggregate([
+    {$match:{by:"john"}},
+    {$count:"total_books"}
+])
+db.books.aggregate([
+    {$match:{by:"john"}},
+    {$group:{
+        _id:null,
+        min_likes:{$min:"$likes"},
+        max_likes:{$max:"$likes"}
+    }}
+])
+db.books.aggregate([
+    {$match:{by:"john"}},
+    {$group:{
+        _id:null,
+        avg_likes:{$avg:"$likes"}
+    }}
+])
+db.books.find({by:"john"}).sort({_id:1}).limit(1)  
+db.books.find({by:"john"}).sort({_id:-1}).limit(1)
+db.books.createIndex({by:1})
+db.books.find({by:"john"}).explain("executionStats")
+
+
+Problem statement 14:
+
+MongoDB - Map reduces operations: Implement Map reduces operation with suitable example using MongoDB Create the following schema 
+Order (id, amount ,status)
+Order={{cus_id:A1,amount:400,status:P},{cus_id:B1,amount:300,status:D},{cus_id:A1,amount:200,status:F},{cus_id:C1,amount:200,status:F},{cus_id:B1,amount:700,status:P},{cus_id:B1,amount:800,status:P}}
+    Status: P=”Pending”, D= “Delivered”, F= “Failed”
+    Implement the following using Map Reduce function
+1.Find the sum of amount of each customer whose status is P
+2.Find the average  amount of each customer
+3.Find the min amount of each customer
+4.Find the max amount of each customer whose status is F
+
+use sales
+
+db.orders.insertMany([
+    {cus_id:"A1", amount:400, status:"P"},
+    {cus_id:"B1", amount:300, status:"D"},
+    {cus_id:"A1", amount:200, status:"F"},
+    {cus_id:"C1", amount:200, status:"F"},
+    {cus_id:"B1", amount:700, status:"P"},
+    {cus_id:"B1", amount:800, status:"P"}
+])
+var mapSumP = function() {
+    if(this.status === "P") {
+        emit(this.cus_id, this.amount);
+    }
+};
+
+var reduceSumP = function(key, values) {
+    return Array.sum(values);
+};
+
+db.orders.mapReduce(mapSumP, reduceSumP, {out:"sum_amount_per_customer_p"})
+db.sum_amount_per_customer_p.find()
+var mapAvg = function() {
+    emit(this.cus_id, {sum:this.amount, count:1});
+};
+
+var reduceAvg = function(key, values) {
+    var result = {sum:0, count:0};
+    values.forEach(function(v){
+        result.sum += v.sum;
+        result.count += v.count;
+    });
+    return result;
+};
+
+var finalizeAvg = function(key, value) {
+    return value.sum / value.count;
+};
+
+db.orders.mapReduce(mapAvg, reduceAvg, {out:"avg_amount_per_customer", finalize:finalizeAvg})
+db.avg_amount_per_customer.find()
+var mapMin = function() {
+    emit(this.cus_id, this.amount);
+};
+
+var reduceMin = function(key, values) {
+    return Math.min.apply(null, values);
+};
+
+db.orders.mapReduce(mapMin, reduceMin, {out:"min_amount_per_customer"})
+db.min_amount_per_customer.find()
+var mapMaxF = function() {
+    if(this.status === "F") {
+        emit(this.cus_id, this.amount);
+    }
+};
+
+var reduceMaxF = function(key, values) {
+    return Math.max.apply(null, values);
+};
+
+db.orders.mapReduce(mapMaxF, reduceMaxF, {out:"max_amount_per_customer_f"})
+db.max_amount_per_customer_f.find()
+
+
